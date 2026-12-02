@@ -1,4 +1,15 @@
-# Find the Microsoft Word process
+# Request process name or PID
+$processInput = Read-Host "Enter process name or PID"
+
+# Find the selected process
+if ($processInput -match '^\d+$') {
+    $process = Get-Process -Id $processInput -ErrorAction Stop
+}
+else {
+    $process = Get-Process -Name $processInput -ErrorAction Stop |
+        Select-Object -First 1
+}
+
 $process = Get-Process -Name WINWORD -ErrorAction Stop |
     Select-Object -First 1
 
