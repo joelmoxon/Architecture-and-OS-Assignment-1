@@ -1,3 +1,7 @@
+# Define measurement parameters
+$interval = 5
+$duration = 60
+
 # Request process name or PID
 $processInput = Read-Host "Enter process name or PID"
 
@@ -10,13 +14,21 @@ else {
         Select-Object -First 1
 }
 
-$process = Get-Process -Name WINWORD -ErrorAction Stop |
-    Select-Object -First 1
-
-# Convert working set memory to Mebibyte
-$memoryMiB = $process.WorkingSet64 / 1MB
-
 # Display process information
 Write-Host "Process: $($process.ProcessName)"
 Write-Host "PID: $($process.Id)"
-Write-Host ("Working set memory: {0:F2} MiB" -f $memoryMiB)
+
+# Measure working set memory
+for ($time = 0; $time -le $duration; $time += $interval){
+
+    #Clear cached measurements
+    $process.Refresh()
+
+    # Convert working set memory to Mebibyte
+    $memoryMiB = $process.WorkingSet64 / 1MB
+
+    Write-Host "$time seconds, $memoryMib MiB"
+
+    Start-Sleep -Seconds $interval
+}
+
