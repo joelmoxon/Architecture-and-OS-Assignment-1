@@ -4,7 +4,7 @@ $duration = 60
 $measurements = @()
 
 # Request process name or PID
-$processInput = Read-Host "Enter process name or PID"
+$processInput = Read-Host "`nEnter process name or PID"
 
 # Find the selected process
 if ($processInput -match '^\d+$') {
@@ -16,9 +16,13 @@ else {
 }
 
 # Display process information
+Write-Host "`nProcess Information"
+Write-Host  "-------------------"
 Write-Host "Process: $($process.ProcessName)"
 Write-Host "PID: $($process.Id)"
 
+Write-Host "`nMemory Measurements"
+Write-Host  "-------------------"
 # Measure working set memory
 for ($time = 0; $time -le $duration; $time += $interval){
 
@@ -30,11 +34,12 @@ for ($time = 0; $time -le $duration; $time += $interval){
 
     $measurements += $memoryMiB
 
-    Write-Host "$time seconds, $memoryMib MiB"
+    Write-Host ("{0} seconds, {1:F2} MiB"-f $time, $memoryMib)
 
     Start-Sleep -Seconds $interval
 }
 
 $averageMemoryMiB = ($measurements | Measure-Object -Average).Average
-Write-Host "Average working set memory: $averageMemoryMiB"
-
+Write-Host  "-------------------"
+Write-Host ("Average working set memory: {0:F2} MiB" -f $averageMemoryMiB)
+Write-Host ""
