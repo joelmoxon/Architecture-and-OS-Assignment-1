@@ -1,6 +1,7 @@
 # Define measurement parameters
 $interval = 5
 $duration = 60
+$measurements = @()
 
 # Request process name or PID
 $processInput = Read-Host "Enter process name or PID"
@@ -27,8 +28,13 @@ for ($time = 0; $time -le $duration; $time += $interval){
     # Convert working set memory to Mebibyte
     $memoryMiB = $process.WorkingSet64 / 1MB
 
+    $measurements += $memoryMiB
+
     Write-Host "$time seconds, $memoryMib MiB"
 
     Start-Sleep -Seconds $interval
 }
+
+$averageMemoryMiB = ($measurements | Measure-Object -Average).Average
+Write-Host "Average working set memory: $averageMemoryMiB"
 
